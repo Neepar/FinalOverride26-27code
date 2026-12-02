@@ -82,6 +82,7 @@ void elevatorDown(int speed, float time);
 void clawUp();
 void clawDown();
 void hardStop();
+void Toggle(int speed, float time);
 #ifdef __cplusplus
 }
 #endif

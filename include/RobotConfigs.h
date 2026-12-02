@@ -12,9 +12,9 @@
 extern pros::Motor ElevatorMotor1;
 extern pros::Motor ElevatorMotor2;
 extern pros::Motor ElevatorMotor3;
-// extern pros::Motor ToggleMotor;
+extern pros::Motor ToggleMotor;
 extern pros::Motor ScoringMotor1;
-// extern pros::Optical ColorSensor;
+extern pros::Motor MatchloadMotor;
 extern pros::Controller master;
 // extern pros::Controller partner;
 

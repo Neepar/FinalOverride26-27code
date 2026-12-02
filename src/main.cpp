@@ -10,6 +10,7 @@
 #include "pros/rtos.hpp"
 #include "robotConfigs.h"
 
+
 // Variable to track elapsed time
 // Functions with Button
 /**
@@ -18,6 +19,8 @@
  * When this callback is fired, it will toggle line 2 of the LCD text between
  * "I was pressed!" and nothing.
  */
+bool ElevatorCounter=false;
+bool ScorePin=false;
 void on_center_button() {
 	static bool pressed = false;
 	pressed = !pressed;
@@ -44,9 +47,6 @@ void initialize() {
 	pros::lcd::initialize();
 	chassis.calibrate(); // this handles IMU calibration/reset internally
 	ClawPneumatic.set_value(false); // Set pneumatic to default state (closed)
-	while (imu.is_calibrating()) {
-		pros::delay(10);
-	}
 	
 	
 	// ElevatorMotor1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
@@ -92,42 +92,71 @@ void arctanfunction (double targetX, double targetY) {
 }
 
 void autonomous() {
-resetPoseNoWait();
-chassis.moveToPose(-15, 14, -90, 1800, {.lead = 0.5});
-chassis.waitUntilDone();
-scorePin(600, 1000);
-elevatorUp(300, 500);
-chassis.moveToPoint(1.2, 14, 2000, {.forwards=false, .maxSpeed=60});
-pros::delay(1000);
-chassis.moveToPose(-20, 25, -30, 2000, {.lead=0.02, .maxSpeed=60}); //Was 25 before
-chassis.waitUntilDone();
-pickupPin(600, 600, 1500);
-elevatorUp(600, 750);
-chassis.turnToPoint(-24.85, 24.98, 2000);
-chassis.moveToPoint(-24.8, 21.5, 2000, {.maxSpeed=60});
-chassis.waitUntilDone();
-scorePin(600, 1000);
-elevatorUp(100, 500);
-chassis.moveToPoint(-20, 40, 2000, {.forwards=false});
-chassis.moveToPose(-40.93, 18.5, -132.08, 2000, {.lead=0.25, .maxSpeed=60});
-chassis.waitUntilDone();
-pickupPin(600, 600, 1200);
-elevatorUp(600, 1500);
-chassis.turnToHeading(-270, 800);
-chassis.moveToPoint(-30, 18.5, 2000, {.maxSpeed=60});
-chassis.waitUntilDone();
-scorePin(600, 800);
-elevatorUp(100, 500);
+    chassis.setPose(0, 0, 0);
+	Toggle(600, 500);
+	chassis.moveToPose(-15, 16, -90, 2000, {.lead=0.3}, true);
+	chassis.waitUntilDone();
+	pros::Task lower_elevator([] {
+		elevatorDown(500, 600);
+	});
+	scorePin(600, 800);
+	chassis.moveToPoint(7.98, 16, 1800, {.forwards=false, .maxSpeed=60}, true);
+	elevatorUp(200, 250);
+	chassis.waitUntilDone();
+	chassis.moveToPose(-16.73, 31.64, -35, 1800, {.lead=0.02, .maxSpeed=60}, true);
+	chassis.waitUntilDone();
+	pickupPin(600, 600, 1500);
+	chassis.turnToPoint(-24, 15, 1000, {.maxSpeed=60}); 
+	chassis.moveToPoint(-25, 15, 2000, {.maxSpeed=60}, true);
+	elevatorUp(200, 200);
+	chassis.waitUntilDone();
+	scorePin(600, 600);
+	chassis.moveToPoint(-25, 48.98, 2000, {.forwards=false, .maxSpeed=60}, true);
+	elevatorUp(300, 250);
+	 chassis.moveToPose(-40, 29, -135, 1800, {.lead=0.02, .maxSpeed=60}, true);
+	 chassis.waitUntilDone();
+	pickupPin(600, 600, 1500);
+	chassis.moveToPose(-25, 14, -90, 1800, {.maxSpeed=60}, true);
+	elevatorUp(600, 950);
+	chassis.waitUntilDone();
+	scorePin(600, 600);
 
-
-
-while (true) {
+	while (true) {
 lemlib::Pose pose = chassis.getPose();
     pros::lcd::print(0, "X: %.2f", pose.x);
     pros::lcd::print(1, "Y: %.2f", pose.y);
     pros::lcd::print(2, "Theta: %.2f", pose.theta);
 	pros::delay(20);
 }
+
+    // chassis.moveToPose(-15, 14, -90, 2000, {.lead = 0.5});
+    // chassis.waitUntilDone();
+    // scorePin(600, 1000); 
+    // chassis.moveToPoint(1.2, 14, 1800, {.forwards=false, .maxSpeed=60}, true);
+    // elevatorUp(300, 150);
+    // chassis.moveToPose(-20, 25, -30, 1800, {.lead=0.02, .maxSpeed=60}, true); 
+    // // // elevatorDown(600, 350);
+    // chassis.waitUntilDone();
+    // pickupPin(600, 600, 300); 
+    // chassis.turnToPoint(-24.85, 24.98, 1000, {.maxSpeed=60});
+    // chassis.moveToPoint(-24.8, 21.5, 1800, {.maxSpeed=60}, true);
+    // elevatorUp(600, 350);
+    // chassis.waitUntilDone();
+    // scorePin(600, 1000); 
+    // chassis.moveToPoint(-20, 40, 1800, {.forwards=false, .maxSpeed=60}, true);
+    // elevatorUp(100, 100);
+    // chassis.moveToPose(-40.93, 18.5, -132.08, 1800, {.lead=0.25, .maxSpeed=60}, true);
+    // elevatorDown(600, 250);
+    // chassis.waitUntilDone();
+    // pickupPin(600, 600, 250); 
+    // // chassis.turnToHeading(-270, 1000, {.maxSpeed=60});
+    // // chassis.moveToPoint(-30, 18.5, 2000, {.maxSpeed=60}, true);
+    // // // elevatorUp(600, 1500);
+    // // chassis.waitUntilDone();
+    // // scorePin(600, 800); 
+    // // // elevatorUp(100, 500);
+
+
 
 }
 
@@ -218,12 +247,6 @@ void opcontrol() {
 
 		// Buttons
 		// Hold Mode
-		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {  // If B is pressed, toggle HoldFunction
-			HoldFunction = !HoldFunction;
-			leftMotors.set_brake_mode(HoldFunction ? pros::E_MOTOR_BRAKE_HOLD : pros::E_MOTOR_BRAKE_COAST);
-			rightMotors.set_brake_mode(HoldFunction ? pros::E_MOTOR_BRAKE_HOLD : pros::E_MOTOR_BRAKE_COAST);
-		}
-		master.print(0, 0, "Hold Mode: %s", HoldFunction ? "ON" : "OFF");
 
 	// Motorized Claw control
 	if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
@@ -274,6 +297,25 @@ else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
 	//  pros::lcd::print(5, "Elevator Still");
 }
 
+// Matchload
+if (master.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
+	MatchloadMotor.move_velocity(600);
+} else {
+	MatchloadMotor.move_velocity(0);
+}
+
+// Toggle
+if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+	ToggleMotor.move_velocity(0);
+	ToggleMotor.move_velocity(-600);
+}
+
+else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+	ToggleMotor.move_velocity(0);
+	ToggleMotor.move_velocity(600);
+} else {
+	ToggleMotor.move_velocity(0);
+}
 
 // Pneumatic
 if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {  // If X is pressed, toggle Pneumatic
@@ -338,9 +380,11 @@ void resetPoseNoWait() {
 	chassis.setPose(0,0,0);
 }
 void scorePin(int speed, float time) {
+	ScorePin=true;
 	ScoringMotor1.move_velocity(-speed);
 	pros::delay(time);
 	ScoringMotor1.move_velocity(0);
+	ScorePin=false;
 }
 void pickupPin(int elevatorspeed, int clawspeed, float time) {
 	ElevatorMotor1.move_velocity(elevatorspeed);
@@ -378,4 +422,11 @@ void hardStop() {
     ElevatorMotor2.move_velocity(0);
     ScoringMotor1.move_velocity(0);
 
+}
+
+void Toggle(int speed, float time) {
+	clawUp();
+	ToggleMotor.move_velocity(-speed);
+	pros::delay(time);
+	ToggleMotor.move_velocity(0);
 }

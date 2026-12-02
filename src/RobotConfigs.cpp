@@ -10,12 +10,13 @@
 // // Motors/Sensors for functions
 pros::Motor ElevatorMotor1(9); //Change these ports to match your robot
 pros::Motor ElevatorMotor2(1); //Change these ports to match your robot
-pros::Motor ScoringMotor1(10); //Change this port to match your robot
-// pros::Motor ToggleMotor(12);
+pros::Motor ScoringMotor1(11); //Change this port to match your robot
+pros::Motor ToggleMotor(8);
+pros::Motor MatchloadMotor(10);
 
 
 // Pneumatic
-pros::adi::DigitalOut ClawPneumatic('A'); //Change this port to match your robot
+pros::adi::DigitalOut ClawPneumatic('H'); //Change this port to match your robot
 //Controllers for robot
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 // pros::Controller partner(pros::E_CONTROLLER_PARTNER);
