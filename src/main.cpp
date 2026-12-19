@@ -93,34 +93,64 @@ void arctanfunction (double targetX, double targetY) {
 
 void autonomous() {
     chassis.setPose(0, 0, 0);
-	Toggle(600, 500);
-	chassis.moveToPose(-15, 16, -90, 2000, {.lead=0.3}, true);
+	Toggle(600, 360);
+	chassis.moveToPose(15, 16, 90, 2000, {.lead=0.3}, true);
 	chassis.waitUntilDone();
 	pros::Task lower_elevator([] {
-		elevatorDown(500, 600);
+		elevatorDown(500, 700);
 	});
 	scorePin(600, 800);
-	chassis.moveToPoint(7.98, 16, 1800, {.forwards=false, .maxSpeed=60}, true);
-	elevatorUp(200, 250);
+	chassis.moveToPoint(-7.98, 16, 1800, {.forwards=false, .maxSpeed=60}, true);
+	elevatorUp(400, 450);
 	chassis.waitUntilDone();
-	chassis.moveToPose(-16.73, 31.64, -35, 1800, {.lead=0.02, .maxSpeed=60}, true);
+	chassis.moveToPose(16.73, 31.64, 35, 1800, {.lead=0.02, .maxSpeed=60}, true);
 	chassis.waitUntilDone();
-	pickupPin(600, 600, 1500);
-	chassis.turnToPoint(-24, 15, 1000, {.maxSpeed=60}); 
-	chassis.moveToPoint(-25, 15, 2000, {.maxSpeed=60}, true);
-	elevatorUp(200, 200);
+	pickupPin(600, 600, 1000);
+	chassis.moveToPose(25, 15, 180, 1800, { .maxSpeed=60}, true);
+	elevatorUp(600, 700);
 	chassis.waitUntilDone();
-	scorePin(600, 600);
-	chassis.moveToPoint(-25, 48.98, 2000, {.forwards=false, .maxSpeed=60}, true);
-	elevatorUp(300, 250);
-	 chassis.moveToPose(-40, 29, -135, 1800, {.lead=0.02, .maxSpeed=60}, true);
+	scorePin(600, 500);
+	chassis.moveToPoint(25, 48.98, 2000, {.forwards=false, .maxSpeed=60}, true);
+	elevatorUp(600, 250);
+	 chassis.moveToPose(41, 29, 132, 1800, {.lead=0.02, .maxSpeed=60}, true);
 	 chassis.waitUntilDone();
-	pickupPin(600, 600, 1500);
-	chassis.moveToPose(-25, 14, -90, 1800, {.maxSpeed=60}, true);
-	elevatorUp(600, 950);
+	pickupPin(600, 600, 1000);
+	chassis.moveToPose(25, 14, 90, 1800, {.maxSpeed=60}, true);
+	pros::Task up_elevator5([] {
+		elevatorUp(600, 1550);
+	});
 	chassis.waitUntilDone();
 	scorePin(600, 600);
+	pros::Task up_elevator([] {
+		elevatorUp(300, 800);
+	});
+	chassis.moveToPose(66, -11, 0, 3000, {.forwards=false,  .lead=0.7, .maxSpeed=60}, true);
+	// chassis.turnToHeading(0, 1000);
+	// chassis.moveToPoint(64.4, -12, 2000, {.forwards=false, .maxSpeed=60}, true);
+	pros::Task lower_elevator2([] {
+		elevatorDown(600, 1800);
+	});
+	clawDown();
+	Matchload(600, 5000, 600);
+	chassis.moveToPose(37, 14, 270, 2000, {.lead=0.4, .maxSpeed=60}, true);
+	pros::Task up_elevator2([] {
+		elevatorUp(600, 1200);
+	});
+	chassis.waitUntilDone();
+	scorePin(600, 1000);
 
+	chassis.moveToPose(66, -11, 0, 3000, {.forwards=false,  .lead=0.7, .maxSpeed=60}, true);
+	pros::Task up_elevator3([] {
+		elevatorUp(300, 800);
+	});
+	Matchload(600, 5000, 600);
+	chassis.moveToPose(37, 14, 270, 2000, {.lead=0.4, .maxSpeed=60}, true);
+	pros::Task up_elevator4([] {
+		elevatorUp(600, 1600);
+	});
+	chassis.waitUntilDone();
+	scorePin(600, 1000);
+	//chassis.move
 	while (true) {
 lemlib::Pose pose = chassis.getPose();
     pros::lcd::print(0, "X: %.2f", pose.x);
@@ -429,4 +459,12 @@ void Toggle(int speed, float time) {
 	ToggleMotor.move_velocity(-speed);
 	pros::delay(time);
 	ToggleMotor.move_velocity(0);
+}
+
+void Matchload(int speed, float time, int clawSpeed) {
+	MatchloadMotor.move_velocity(speed);
+	ScoringMotor1.move_velocity(clawSpeed);
+	pros::delay(time);
+	MatchloadMotor.move_velocity(0);
+	ScoringMotor1.move_velocity(0);
 }

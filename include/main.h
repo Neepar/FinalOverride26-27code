@@ -83,6 +83,7 @@ void clawUp();
 void clawDown();
 void hardStop();
 void Toggle(int speed, float time);
+void Matchload(int speed, float time, int clawSpeed);
 #ifdef __cplusplus
 }
 #endif
